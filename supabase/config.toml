@@ -1,0 +1,17 @@
+project_id = "christmas-journey"
+[api]
+port = 57621
+[db]
+port = 57622
+shadow_port = 57620
+major_version = 17
+[db.seed]
+enabled = false
+[studio]
+enabled = false
+[inbucket]
+enabled = false
+[analytics]
+enabled = false
+[edge_runtime]
+enabled = false
