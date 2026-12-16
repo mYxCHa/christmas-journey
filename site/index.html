@@ -254,7 +254,6 @@ details.host .in{padding:0 22px 22px}
         <div><label for="hEntree">Entrées served</label><input id="hEntree" type="time"></div>
         <div><label for="hMain">Dinner (mains) served</label><input id="hMain" type="time"></div>
         <div><label for="hDessert">Dessert served</label><input id="hDessert" type="time"></div>
-        <div><label for="hSanta">Bad Santa</label><input id="hSanta" type="time"></div>
         <div><label for="hGames">Games</label><input id="hGames" type="time"></div>
         <div><label for="hPlay">Spotify playlist link</label><input id="hPlay" maxlength="200" placeholder="https://open.spotify.com/playlist/…"></div>
         <div class="full"><label for="hAddr">Address</label><input id="hAddr" maxlength="140" placeholder="Street, suburb NSW"></div>
@@ -472,7 +471,7 @@ const NEEDS=[['oven','Oven'],['stove','Stovetop'],['micro','Microwave'],['kettle
 const OPTS=['oven','stove','micro','fridge'];
 const HEAT={oven:1,stove:4,micro:1,kettle:1,bbq:1};
 const MODES=[['transit','Public transport'],['driving','Drive']];
-const DEF={date:'',guests:10,arrive:'18:00',arriveTo:'18:30',entree:'19:00',main:'19:30',dessert:'21:00',santa:'21:30',games:'22:00',address:'',parking:'',notes:'',playlist:'',targets:{entree:3,main:4,dessert:3,drinks:0}};
+const DEF={date:'',guests:10,arrive:'17:00',arriveTo:'17:30',entree:'19:00',main:'19:30',dessert:'21:00',games:'21:30',address:'',parking:'',notes:'',playlist:'',targets:{entree:3,main:4,dessert:3,drinks:0}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db=null,pledges=new Map(),gear=new Map(),songs=new Map(),rsvps=new Map(),photos=new Map(),isHost=false,cfg=DEF,editing=null;
@@ -552,7 +551,6 @@ function timeline(all,c){
     {n:'Entrée',c:'g2',t:serveAt('entree',c),i:dl('entree')},
     {n:'Main',c:'g2',t:serveAt('main',c),i:dl('main')},
     {n:'Dessert',c:'g2',t:serveAt('dessert',c),i:dl('dessert')},
-    {n:'Bad Santa',c:'g3',t:toMin(c.santa),i:[{s:'Gift swap'}]},
     {n:'Games',c:'g3',t:toMin(c.games),i:[]}];
   $('tl').innerHTML=G.map(g=>{const w=g.i.some(x=>x&&x.w&&x.w.length);return `<li class="serve ${g.c}${w?' warn':''}"><time>${g.t!=null?fmt(g.t):''}</time><div><b>${g.n}</b>${g.i.filter(Boolean).map(x=>`<div class="ti">${x.b?`<b>${esc(x.b)}</b>`:''}${x.s?`<span class="s">${esc(x.s)}</span>`:''}${(x.w||[]).map(w=>`<div class="w">${esc(w)}</div>`).join('')}</div>`).join('')}</div></li>`}).join('');
   return [...new Set([...clash.values()].map(x=>x.h))].length;
@@ -631,7 +629,7 @@ function render(){
   const tp=$('tPrepN');tp.hidden=!open.length&&!clashes;tp.textContent=open.length?open.length+' needed':clashes?'check':'';
 }
 
-function fillHost(){const c=C();[['hDate','date'],['hGuests','guests'],['hArrive','arrive'],['hArriveTo','arriveTo'],['hEntree','entree'],['hMain','main'],['hDessert','dessert'],['hSanta','santa'],['hGames','games'],['hPlay','playlist'],['hAddr','address'],['hPark','parking'],['hNotes','notes']].forEach(([i,k])=>$(i).value=c[k]??'');COURSES.forEach(x=>$('t_'+x.k).value=c.targets[x.k])}
+function fillHost(){const c=C();[['hDate','date'],['hGuests','guests'],['hArrive','arrive'],['hArriveTo','arriveTo'],['hEntree','entree'],['hMain','main'],['hDessert','dessert'],['hGames','games'],['hPlay','playlist'],['hAddr','address'],['hPark','parking'],['hNotes','notes']].forEach(([i,k])=>$(i).value=c[k]??'');COURSES.forEach(x=>$('t_'+x.k).value=c.targets[x.k])}
 function need(el){if(!db){flash(el,'Still connecting. Please try again in a moment.',true);return false}return true}
 function denied(el,e){flash(el,e&&e.code==='42501'?'Only the person who added this, or the host, can change it.':e&&e.code==='P0001'?e.message+'.':'Couldn’t save. Check your connection and try again.',true)}
 async function save(job,el,ok){try{await job();if(ok)flash(el,ok);return true}catch(e){denied(el,e);return false}}
@@ -680,7 +678,7 @@ $('hSave').addEventListener('click',async()=>{
   const m=$('hMsg');if(!need(m))return;const targets={};COURSES.forEach(x=>targets[x.k]=Math.max(0,+$('t_'+x.k).value||0));
   const play=$('hPlay').value.trim();if(play&&!/^https:\/\/open\.spotify\.com\//.test(play)){flash(m,'The playlist link should start with https://open.spotify.com/',true);return}
   const v=i=>$(i).value.trim();
-  try{await db.saveSettings({date:v('hDate'),guests:+v('hGuests')||DEF.guests,arrive:v('hArrive')||DEF.arrive,arriveTo:v('hArriveTo')||DEF.arriveTo,entree:v('hEntree')||DEF.entree,main:v('hMain')||DEF.main,dessert:v('hDessert')||DEF.dessert,santa:v('hSanta')||DEF.santa,games:v('hGames')||DEF.games,playlist:play,address:v('hAddr'),parking:v('hPark'),notes:v('hNotes'),targets});flash(m,'Saved.')}catch(err){denied(m,err)}
+  try{await db.saveSettings({date:v('hDate'),guests:+v('hGuests')||DEF.guests,arrive:v('hArrive')||DEF.arrive,arriveTo:v('hArriveTo')||DEF.arriveTo,entree:v('hEntree')||DEF.entree,main:v('hMain')||DEF.main,dessert:v('hDessert')||DEF.dessert,games:v('hGames')||DEF.games,playlist:play,address:v('hAddr'),parking:v('hPark'),notes:v('hNotes'),targets});flash(m,'Saved.')}catch(err){denied(m,err)}
 });
 
 /* ---- RSVP modal ---- */
