@@ -378,6 +378,8 @@ a.sl{color:var(--teal2);font-weight:800;font-size:13px}
 .tl li .ti b{font:600 17px "Cormorant Garamond",serif;color:var(--ink);display:block}
 .tl li.serve>div>b{font-size:22px}
 .tl li{padding:12px 0;border-bottom:1px dotted #e3d8c4}
+/* schedule icons replace the dots */
+.tl::before{left:88px}.tl li{gap:48px}.tl li.serve::before{width:48px;height:38px;left:64px;top:3px;border-radius:0;background:var(--ic) center/contain no-repeat,var(--bg);box-shadow:none}
 @media(max-width:480px){.add{grid-template-columns:minmax(0,1fr) 80px}.add.s{grid-template-columns:minmax(0,1fr)}.add button{grid-column:1/-1}}
 </style>
 <section role="tabpanel" id="prep" aria-labelledby="t-prep" hidden>
@@ -547,14 +549,14 @@ function timeline(all,c){
   const cold=all.filter(p=>needsOf(p).some(n=>n==='fridge'||n==='esky'));
   const dl=k=>{const ds=all.filter(p=>p.course===k);return ds.length?ds.map(p=>({b:p.dish,s:p.name})):[{s:'Nothing pledged yet'}]};
   const G=[
-    {n:'Arrival',c:'g1',t:arr,i:[{b:`Doors open at ${fmt(arr)}`},{b:'Light snacks and drinks',s:all.filter(p=>p.course==='drinks').map(p=>p.dish).join(', ')},cold.length?{b:'Into the fridge',s:cold.map(p=>`${p.dish} (${p.name})`).join(', ')}:null]},
-    {n:'Preparation',c:'g1',t:prep.length?prep[0].t:null,i:prep.length?prep:[{s:'Kitchen jobs appear here as guests add their dishes and how long they need.'}]},
-    {n:'Entrée',c:'g2',t:serveAt('entree',c),i:dl('entree')},
-    {n:'Main',c:'g2',t:serveAt('main',c),i:dl('main')},
-    {n:'Dessert',c:'g2',t:serveAt('dessert',c),i:dl('dessert')},
-    {n:'Bad Santa',c:'g3',t:toMin(c.santa),i:[{s:'Rules: Something second hand, handmade or from a local business',it:1}]},
-    {n:'Games',c:'g3',t:toMin(c.games),i:[]}];
-  $('tl').innerHTML=G.map(g=>{const w=g.i.some(x=>x&&x.w&&x.w.length);return `<li class="serve ${g.c}${w?' warn':''}"><time>${g.t!=null?fmt(g.t):''}</time><div><b>${g.n}</b>${g.i.filter(Boolean).map(x=>`<div class="ti">${x.b?`<b>${esc(x.b)}</b>`:''}${x.s?`<span class="s"${x.it?' style="font-style:italic"':''}>${esc(x.s)}</span>`:''}${(x.w||[]).map(w=>`<div class="w">${esc(w)}</div>`).join('')}</div>`).join('')}</div></li>`}).join('');
+    {n:'Arrival',c:'g1',ic:'d-bubbles-drinks',t:arr,i:[{b:`Doors open at ${fmt(arr)}`},{b:'Light snacks and drinks',s:all.filter(p=>p.course==='drinks').map(p=>p.dish).join(', ')},cold.length?{b:'Into the fridge',s:cold.map(p=>`${p.dish} (${p.name})`).join(', ')}:null]},
+    {n:'Preparation',c:'g1',ic:'a-139fdbd61b',t:prep.length?prep[0].t:null,i:prep.length?prep:[{s:'Kitchen jobs appear here as guests add their dishes and how long they need.'}]},
+    {n:'Entrée',c:'g2',ic:'d-canape-entree',t:serveAt('entree',c),i:dl('entree')},
+    {n:'Main',c:'g2',ic:'d-ham-main',t:serveAt('main',c),i:dl('main')},
+    {n:'Dessert',c:'g2',ic:'d-pudding-dessert',t:serveAt('dessert',c),i:dl('dessert')},
+    {n:'Bad Santa',c:'g3',ic:'x-gift',t:toMin(c.santa),i:[{s:'Rules: Something second hand, handmade or from a local business',it:1}]},
+    {n:'Games',c:'g3',ic:'x-games',t:toMin(c.games),i:[]}];
+  $('tl').innerHTML=G.map(g=>{const w=g.i.some(x=>x&&x.w&&x.w.length);return `<li class="serve ${g.c}${w?' warn':''}" style="--ic:url(art/${g.ic}.webp)"><time>${g.t!=null?fmt(g.t):''}</time><div><b>${g.n}</b>${g.i.filter(Boolean).map(x=>`<div class="ti">${x.b?`<b>${esc(x.b)}</b>`:''}${x.s?`<span class="s"${x.it?' style="font-style:italic"':''}>${esc(x.s)}</span>`:''}${(x.w||[]).map(w=>`<div class="w">${esc(w)}</div>`).join('')}</div>`).join('')}</div></li>`}).join('');
   return [...new Set([...clash.values()].map(x=>x.h))].length;
 }
 
